@@ -1,4 +1,4 @@
-# Count Those Numbers
+# Krugou's Count Those Numbers
 
 A fun and challenging memory game where you need to remember and calculate sequences of numbers. Built with React, TypeScript, and Three.js.
 

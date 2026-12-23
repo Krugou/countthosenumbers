@@ -68,7 +68,8 @@ export const MenuScreen = () => {
   return (
     <div className="m-auto grid w-full max-w-6xl gap-8 px-4 pb-8 sm:px-6 short:grid-cols-2 lg:grid-cols-[1.4fr_1fr] lg:items-center">
       <div className="flex flex-col items-start">
-        <h1 className="title mb-6 short:mb-3">
+        <h1 className="title mb-6 short:mb-3 short:text-[13dvh]">
+          <span className="block text-[0.5em] text-sun -rotate-2">Krugou&apos;s</span>
           <span className="block text-lime -rotate-2">Count</span>
           <span className="block text-pink rotate-1">Those</span>
           <span className="block text-cyan -rotate-1">Numbers</span>
@@ -79,7 +80,7 @@ export const MenuScreen = () => {
         </p>
         <button
           ref={startRef}
-          className="btn bg-lime w-full text-2xl sm:w-auto sm:px-14 sm:text-3xl"
+          className="btn bg-lime w-full text-2xl sm:w-auto sm:px-14 sm:text-3xl short:px-8 short:text-2xl short:whitespace-nowrap"
           onClick={() => {
             playSound('levelUp');
             startGame(settings);

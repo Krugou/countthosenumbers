@@ -1,6 +1,6 @@
 {
-  "name": "Count Those Numbers",
-  "short_name": "Count Those",
+  "name": "Krugou's Count Those Numbers",
+  "short_name": "Krugou's Count",
   "description": "Numbers flash past. Add them up in your head before the clock runs out!",
   "start_url": "./",
   "scope": "./",
