@@ -3,9 +3,8 @@ import react from '@vitejs/plugin-react-swc'
 
 const manualChunkGroups: Record<string, string[]> = {
   vendor: ['react', 'react-dom'],
-  three: ['three', '@react-three/fiber', '@react-three/drei'],
-  firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore'],
-  ui: ['framer-motion', '@react-spring/three']
+  firebase: ['firebase/app', 'firebase/auth', 'firebase/firestore']
+  // Three.js is left out: it is only loaded on demand by the 3D style.
 }
 
 // https://vitejs.dev/config/

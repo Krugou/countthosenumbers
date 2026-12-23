@@ -1,11 +1,13 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { Text } from '@react-three/drei';
-import { useNumberAnimation, useRotationAnimation } from '../utils/animations';
-import { Vector3 } from 'three';
 import { animated } from '@react-spring/three';
+import { Vector3 } from 'three';
+// Bundled so the number never waits on (or fails with) a font CDN.
+import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
+import { useNumberAnimation, useRotationAnimation } from '../utils/animations';
 
 interface Number3DProps {
-  number: number;
+  number?: number;
   position: Vector3;
   isVisible: boolean;
   isActive?: boolean;
@@ -23,47 +25,23 @@ export const Number3D: React.FC<Number3DProps> = ({
   color = '#ffffff',
   delay = 0,
 }) => {
-  const { scale, opacity } = useNumberAnimation(isVisible, position, delay);
-  const rotation = useRotationAnimation(isActive);
-
-  useEffect(() => {
-    console.log('Number3D props updated:', {
-      number,
-      position,
-      isVisible,
-      isActive,
-      fontSize,
-      color,
-    });
-  }, [number, position, isVisible, isActive, fontSize, color]);
+  const { scale } = useNumberAnimation(isVisible, delay);
+  const rotationY = useRotationAnimation(isActive);
 
   return (
-    <animated.group
-      position={position}
-      rotation={rotation}
-      scale={scale}
-      opacity={opacity}
-    >
+    <animated.group position={position} rotation-y={rotationY} scale={scale}>
       <Text
+        font={interBold}
+        characters="0123456789"
         fontSize={fontSize}
         color={color}
         anchorX="center"
         anchorY="middle"
         outlineWidth={0.05}
-        outlineColor="#000000"
+        outlineColor="#2563eb"
       >
-        {number}
+        {number ?? ''}
       </Text>
-      <mesh position={[0, 0, -0.1]} scale={[fontSize * 1.2, fontSize * 1.2, 0.1]}>
-        <planeGeometry />
-        <meshStandardMaterial
-          color="#000000"
-          transparent
-          opacity={0.2}
-          roughness={0.5}
-          metalness={0.5}
-        />
-      </mesh>
     </animated.group>
   );
 };

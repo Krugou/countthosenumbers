@@ -6,6 +6,7 @@ import {
   signOut,
   onAuthStateChanged,
   signInAnonymously,
+  updateProfile as updateAuthProfile,
 } from 'firebase/auth';
 import { auth, db } from '../config/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
@@ -55,6 +56,7 @@ export const useAuth = (): UseAuth => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true, error: null }));
       const { user } = await signInAnonymously(auth);
+      await updateAuthProfile(user, { displayName: `${username} (Guest)` });
 
       // Create temporary user profile
       const userProfile: UserProfile = {
@@ -95,6 +97,7 @@ export const useAuth = (): UseAuth => {
     try {
       setAuthState((prev) => ({ ...prev, loading: true, error: null }));
       const { user } = await createUserWithEmailAndPassword(auth, email, password);
+      await updateAuthProfile(user, { displayName: username });
 
       const userProfile: UserProfile = {
         uid: user.uid,

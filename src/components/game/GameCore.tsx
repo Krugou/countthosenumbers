@@ -2,21 +2,32 @@ import React from 'react';
 import { useGame } from '../../hooks/useGame';
 import { useGameSettings } from '../../hooks/useGameSettings';
 import { useSound } from '../../utils/sound';
+import { GameState, ScoreSaveStatus } from '../../types/game';
 
 interface GameCoreProps {
-  renderNumber: (number: number, isVisible: boolean) => React.ReactNode;
-  renderInput: (onSubmit: (value: number) => void) => React.ReactNode;
+  renderNumber: (number: number, isVisible: boolean, state: GameState) => React.ReactNode;
+  renderInput: (onSubmit: (value: number) => void, timeLeft: number) => React.ReactNode;
   renderControls: (onStart: () => void, onEnd: () => void) => React.ReactNode;
-  renderGameOver: (score: number, sum: number, onRestart: () => void) => React.ReactNode;
+  renderReady: (state: GameState) => React.ReactNode;
+  renderLevelComplete: (state: GameState, onNext: () => void) => React.ReactNode;
+  renderGameOver: (
+    score: number,
+    sum: number,
+    onRestart: () => void,
+    state: GameState,
+    saveStatus: ScoreSaveStatus
+  ) => React.ReactNode;
 }
 
 export const GameCore: React.FC<GameCoreProps> = ({
   renderNumber,
   renderInput,
   renderControls,
+  renderReady,
+  renderLevelComplete,
   renderGameOver,
 }) => {
-  const { state, startGame, submitAnswer, endGame } = useGame();
+  const { state, saveStatus, startGame, submitAnswer, nextLevel, endGame } = useGame();
   const { settings } = useGameSettings();
   const { playSound } = useSound();
 
@@ -25,9 +36,9 @@ export const GameCore: React.FC<GameCoreProps> = ({
     startGame(settings);
   };
 
-  const handleSubmit = (value: number) => {
-    playSound('click');
-    submitAnswer(value);
+  const handleNextLevel = () => {
+    playSound('levelUp');
+    nextLevel();
   };
 
   const handleEndGame = () => {
@@ -35,19 +46,25 @@ export const GameCore: React.FC<GameCoreProps> = ({
     endGame();
   };
 
-  // Game state rendering
   if (state.gameOver) {
-    return renderGameOver(state.score, state.sequenceSum, handleStartGame);
+    return renderGameOver(state.score, state.sequenceSum, handleStartGame, state, saveStatus);
+  }
+
+  if (state.levelComplete) {
+    return renderLevelComplete(state, handleNextLevel);
   }
 
   if (state.waitingForGuess) {
-    return renderInput(handleSubmit);
+    return renderInput(submitAnswer, state.timeLeft);
+  }
+
+  if (state.gettingReady) {
+    return renderReady(state);
   }
 
   if (state.showingSequence && state.currentIndex >= 0) {
-    return renderNumber(state.sequence[state.currentIndex], true);
+    return renderNumber(state.sequence[state.currentIndex], true, state);
   }
 
-  // Initial/default state
   return renderControls(handleStartGame, handleEndGame);
 };

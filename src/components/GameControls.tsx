@@ -1,32 +1,18 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { useGame } from '../hooks/useGame';
 import { useGameSettings } from '../hooks/useGameSettings';
 import { useSound } from '../utils/sound';
 import { GameConfig, Difficulty, VisualStyle } from '../types/game';
 import { logger } from '../utils/logger';
-import { validateNumberInput } from '../utils/validation';
 
 export const GameControls: React.FC = React.memo(() => {
-  const { state, startGame, submitAnswer, endGame } = useGame();
+  const { state, startGame, endGame } = useGame();
   const { settings, updateSettings } = useGameSettings();
   const { muted, toggleMute, playSound } = useSound();
-  const [inputValue, setInputValue] = useState('');
 
   const handleStartGame = () => {
     playSound('click');
     startGame(settings);
-  };
-
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    const validation = validateNumberInput(inputValue);
-    if (validation.isValid && validation.number !== undefined) {
-      playSound('click');
-      submitAnswer(validation.number);
-      setInputValue('');
-    } else {
-      logger.warn('Invalid number input:', inputValue);
-    }
   };
 
   const handleSettingChange = <K extends keyof GameConfig>(
@@ -51,7 +37,7 @@ export const GameControls: React.FC = React.memo(() => {
               className="w-full bg-gray-700 text-white rounded p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               value={settings.difficulty}
               onChange={(e) => handleSettingChange('difficulty', e.target.value as Difficulty)}
-              disabled={state.isPlaying || state.waitingForGuess}
+              disabled={state.isPlaying}
               aria-describedby="difficulty-desc"
             >
               <option value="easy">Easy (1-10)</option>
@@ -65,19 +51,20 @@ export const GameControls: React.FC = React.memo(() => {
 
           <div>
             <label htmlFor="numbersCount" className="block text-gray-300 mb-2">Numbers Count</label>
-            <input
+            <select
               id="numbersCount"
-              type="number"
               className="w-full bg-gray-700 text-white rounded p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
               value={settings.numbersCount}
-              onChange={(e) => handleSettingChange('numbersCount', parseInt(e.target.value, 10))}
-              min={3}
-              max={10}
-              disabled={state.isPlaying || state.waitingForGuess}
+              onChange={(e) => handleSettingChange('numbersCount', Number(e.target.value))}
+              disabled={state.isPlaying}
               aria-describedby="numbers-count-desc"
-            />
+            >
+              {[3, 4, 5, 6, 7, 8, 9, 10].map((count) => (
+                <option key={count} value={count}>{count}</option>
+              ))}
+            </select>
             <div id="numbers-count-desc" className="sr-only">
-              How many numbers will appear in the sequence (3-10)
+              How many numbers appear at level 1 (3-10)
             </div>
           </div>
 
@@ -91,7 +78,7 @@ export const GameControls: React.FC = React.memo(() => {
                 logger.debug('Visual style change event:', e.target.value);
                 handleSettingChange('visualStyle', e.target.value as VisualStyle);
               }}
-              disabled={state.isPlaying || state.waitingForGuess}
+              disabled={state.isPlaying}
               aria-describedby="visual-style-desc"
             >
               <option value="minimal">Minimal</option>
@@ -108,7 +95,7 @@ export const GameControls: React.FC = React.memo(() => {
       {/* Game Controls */}
       <div className="flex items-center justify-between mb-4" role="region" aria-label="Game Actions">
         <div className="flex gap-4">
-          {!state.isPlaying && !state.waitingForGuess && !state.gameOver && (
+          {!state.isPlaying && (
             <button
               className="bg-green-600 hover:bg-green-700 text-white px-6 py-2 rounded focus:ring-2 focus:ring-green-500 focus:outline-none"
               onClick={handleStartGame}
@@ -117,7 +104,7 @@ export const GameControls: React.FC = React.memo(() => {
               Start Game
             </button>
           )}
-          {(state.isPlaying || state.waitingForGuess) && (
+          {state.isPlaying && (
             <button
               className="bg-red-600 hover:bg-red-700 text-white px-6 py-2 rounded focus:ring-2 focus:ring-red-500 focus:outline-none"
               onClick={endGame}
@@ -137,35 +124,6 @@ export const GameControls: React.FC = React.memo(() => {
           <span aria-hidden="true">{muted ? '🔇' : '🔊'}</span>
         </button>
       </div>
-
-      {/* Sum Input */}
-      {state.waitingForGuess && (
-        <div role="region" aria-label="Answer Input">
-          <form onSubmit={handleSubmit} className="flex gap-2">
-            <label htmlFor="answer-input" className="sr-only">
-              Enter the sum of the numbers you saw
-            </label>
-            <input
-              id="answer-input"
-              type="number"
-              className="flex-1 bg-gray-700 text-white rounded p-2 focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              value={inputValue}
-              onChange={(e) => setInputValue(e.target.value)}
-              placeholder="Enter the sum..."
-              aria-label="Sum of numbers"
-              aria-required="true"
-              autoFocus
-            />
-            <button
-              type="submit"
-              className="bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded focus:ring-2 focus:ring-blue-500 focus:outline-none"
-              aria-label="Submit answer"
-            >
-              Submit
-            </button>
-          </form>
-        </div>
-      )}
 
       {/* Game Stats */}
       <div className="mt-4" role="region" aria-label="Game Statistics">

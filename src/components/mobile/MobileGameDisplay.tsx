@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { GameCore } from '../game/GameCore';
+import { GameState } from '../../types/game';
 
 export const MobileGameDisplay: React.FC = () => {
   const [inputValue, setInputValue] = useState('');
@@ -47,6 +48,21 @@ export const MobileGameDisplay: React.FC = () => {
     </View>
   );
 
+  const renderReady = (state: GameState) => (
+    <View style={styles.container}>
+      <Text style={styles.question}>Level {state.level} - get ready!</Text>
+    </View>
+  );
+
+  const renderLevelComplete = (state: GameState, onNext: () => void) => (
+    <View style={styles.container}>
+      <Text style={styles.question}>Correct! +{state.lastPoints}</Text>
+      <TouchableOpacity style={styles.button} onPress={onNext}>
+        <Text style={styles.buttonText}>Next Level</Text>
+      </TouchableOpacity>
+    </View>
+  );
+
   const renderGameOver = (score: number, sum: number, onRestart: () => void) => (
     <View style={styles.container}>
       <Text style={styles.gameOver}>Game Over!</Text>
@@ -64,6 +80,8 @@ export const MobileGameDisplay: React.FC = () => {
         renderNumber={renderNumber}
         renderInput={renderInput}
         renderControls={renderControls}
+        renderReady={renderReady}
+        renderLevelComplete={renderLevelComplete}
         renderGameOver={renderGameOver}
       />
     </View>

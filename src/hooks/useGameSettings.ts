@@ -1,7 +1,10 @@
-import { useState, useEffect } from 'react';
+import { create } from 'zustand';
 import { GameConfig, Difficulty, Operation, VisualStyle } from '../types/game';
+import { validateGameConfig } from '../utils/validation';
 
-const DEFAULT_CONFIG: GameConfig = {
+const STORAGE_KEY = 'gameSettings';
+
+export const DEFAULT_CONFIG: GameConfig = {
   difficulty: 'medium',
   numbersCount: 5,
   operations: 'addition',
@@ -14,40 +17,26 @@ interface UseGameSettings {
   resetSettings: () => void;
 }
 
-export const useGameSettings = (): UseGameSettings => {
-  const [settings, setSettings] = useState<GameConfig>(() => {
-    const savedSettings = localStorage.getItem('gameSettings');
-    return savedSettings ? JSON.parse(savedSettings) : DEFAULT_CONFIG;
-  });
-
-  useEffect(() => {
-    console.log('Settings updated:', settings);
-    localStorage.setItem('gameSettings', JSON.stringify(settings));
-  }, [settings]);
-
-  const updateSettings = (newSettings: Partial<GameConfig>) => {
-    console.log('Updating settings with:', newSettings);
-    setSettings((prev) => {
-      const updated = {
-        ...prev,
-        ...newSettings,
-      };
-      console.log('New settings will be:', updated);
-      return updated;
-    });
-  };
-
-  const resetSettings = () => {
-    console.log('Resetting settings to default');
-    setSettings(DEFAULT_CONFIG);
-  };
-
-  return {
-    settings,
-    updateSettings,
-    resetSettings,
-  };
+const loadSettings = (): GameConfig => {
+  try {
+    const saved: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? 'null');
+    return validateGameConfig(saved) ? saved : DEFAULT_CONFIG;
+  } catch {
+    return DEFAULT_CONFIG;
+  }
 };
+
+// One store for the whole app, so the controls, game and leaderboard always agree.
+export const useGameSettings = create<UseGameSettings>((set) => ({
+  settings: loadSettings(),
+  updateSettings: (newSettings) =>
+    set((prev) => ({ settings: { ...prev.settings, ...newSettings } })),
+  resetSettings: () => set({ settings: DEFAULT_CONFIG }),
+}));
+
+useGameSettings.subscribe(({ settings }) => {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+});
 
 // Utility functions for settings validation
 export const validateDifficulty = (difficulty: string): difficulty is Difficulty => {

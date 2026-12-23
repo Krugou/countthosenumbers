@@ -24,7 +24,7 @@ A fun and challenging memory game where you need to remember and calculate seque
 
 ### Prerequisites
 
-- Node.js 16+
+- Node.js 20.19+ or 22.12+
 - npm or yarn
 - Firebase account
 
@@ -59,15 +59,20 @@ npm run dev
 
 ## Game Rules
 
-1. Choose your difficulty level (Easy, Medium, Hard)
-2. Watch the sequence of numbers that appear
-3. Calculate the total sum of the numbers
-4. Enter your answer before the time runs out
-5. Score points based on:
-   - Correct answers (base points)
+1. Choose your difficulty (Easy, Medium, Hard) and how many numbers to start with
+2. Watch the sequence of numbers that appear, one at a time
+3. Add them up in your head
+4. Enter the sum within 20 seconds
+5. A correct answer takes you to the next level: numbers appear faster, and every second level adds one more
+6. A wrong answer or running out of time ends the game
+
+Each correct answer scores points based on:
+   - Level (base points grow 1.5x per level)
    - Remaining time (time bonus)
    - Current streak (streak bonus)
-   - Difficulty level (difficulty multiplier)
+   - Difficulty (1x, 1.5x or 2x multiplier)
+
+You can play without signing in; sign in or play as a guest to save your best score to the leaderboard.
 
 ## Development
 

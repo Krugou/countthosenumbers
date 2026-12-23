@@ -34,18 +34,28 @@ export interface LeaderboardEntry {
   timestamp: number;
 }
 
+export type GameOverReason = 'wrong' | 'timeout' | 'ended';
+export type ScoreSaveStatus = 'idle' | 'saved' | 'not-improved' | 'signed-out' | 'failed';
+
 export interface GameState {
-  currentNumber: number;
+  /** Settings the current run was started with. */
+  config: GameConfig;
   sequence: number[];
-  userInput: number[];
+  sequenceSum: number;
+  currentIndex: number;
   score: number;
-  isPlaying: boolean;
-  gameOver: boolean;
+  /** Points earned by the most recent correct answer. */
+  lastPoints: number;
   streak: number;
   level: number;
-  currentIndex: number;
-  sequenceSum: number;
+  /** True from the start of a run until game over, including between levels. */
+  isPlaying: boolean;
+  gettingReady: boolean;
   showingSequence: boolean;
   waitingForGuess: boolean;
-  difficulty: Difficulty;
+  levelComplete: boolean;
+  gameOver: boolean;
+  gameOverReason: GameOverReason | null;
+  /** Seconds left to answer. */
+  timeLeft: number;
 }

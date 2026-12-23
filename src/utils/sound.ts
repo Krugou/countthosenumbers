@@ -1,90 +1,75 @@
-interface Sound {
-  correct: HTMLAudioElement;
-  incorrect: HTMLAudioElement;
-  gameOver: HTMLAudioElement;
-  levelUp: HTMLAudioElement;
-  click: HTMLAudioElement;
-}
+import { create } from 'zustand';
+
+type SoundName = 'correct' | 'incorrect' | 'gameOver' | 'levelUp' | 'click';
+
+/** [frequency in Hz, start offset in s, duration in s] */
+type Note = [number, number, number];
+
+// Synthesised with Web Audio, so there are no audio files to download.
+const SOUNDS: Record<SoundName, Note[]> = {
+  click: [[600, 0, 0.05]],
+  levelUp: [[523, 0, 0.1], [784, 0.1, 0.15]],
+  correct: [[523, 0, 0.1], [659, 0.1, 0.1], [784, 0.2, 0.2]],
+  incorrect: [[220, 0, 0.2], [165, 0.2, 0.35]],
+  gameOver: [[392, 0, 0.15], [330, 0.15, 0.15], [262, 0.3, 0.3]],
+};
+
+const STORAGE_KEY = 'soundMuted';
+
+const useMuted = create<{ muted: boolean }>(() => ({
+  muted: localStorage.getItem(STORAGE_KEY) === 'true',
+}));
 
 class SoundManager {
-  private sounds: Partial<Sound> = {};
-  private muted: boolean = false;
+  private context: AudioContext | null = null;
 
-  constructor() {
-    // Load sounds when the class is instantiated
-    this.loadSounds();
-  }
-
-  private loadSounds() {
-    const soundFiles = {
-      correct: '/sounds/correct.mp3',
-      incorrect: '/sounds/incorrect.mp3',
-      gameOver: '/sounds/game-over.mp3',
-      levelUp: '/sounds/level-up.mp3',
-      click: '/sounds/click.mp3',
-    };
-
-    Object.entries(soundFiles).forEach(([key, path]) => {
-      const audio = new Audio(path);
-      audio.preload = 'auto';
-      this.sounds[key as keyof Sound] = audio;
-    });
-  }
-
-  play(soundName: keyof Sound) {
-    if (this.muted || !this.sounds[soundName]) return;
-
-    const sound = this.sounds[soundName];
-    if (sound) {
-      sound.currentTime = 0;
-      sound.play().catch((error) => {
-        console.warn(`Failed to play sound ${soundName}:`, error);
-      });
+  play(name: SoundName) {
+    if (this.getMuted()) return;
+    try {
+      // Created on first use: browsers only allow audio after a user gesture.
+      this.context ??= new AudioContext();
+      const ctx = this.context;
+      void ctx.resume();
+      for (const [frequency, offset, duration] of SOUNDS[name]) {
+        const start = ctx.currentTime + offset;
+        const oscillator = ctx.createOscillator();
+        const gain = ctx.createGain();
+        oscillator.type = 'triangle';
+        oscillator.frequency.value = frequency;
+        gain.gain.setValueAtTime(0.15, start);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + duration);
+        oscillator.connect(gain).connect(ctx.destination);
+        oscillator.start(start);
+        oscillator.stop(start + duration);
+      }
+    } catch (error) {
+      console.warn(`Failed to play sound ${name}:`, error);
     }
   }
 
   setMuted(muted: boolean) {
-    this.muted = muted;
-    localStorage.setItem('soundMuted', JSON.stringify(muted));
+    useMuted.setState({ muted });
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(muted));
   }
 
   getMuted(): boolean {
-    return this.muted;
+    return useMuted.getState().muted;
   }
 
   toggleMute() {
-    this.setMuted(!this.muted);
-    return this.muted;
+    this.setMuted(!this.getMuted());
+    return this.getMuted();
   }
 }
 
-// Create a singleton instance
 export const soundManager = new SoundManager();
 
-// Custom hook for using sound manager
-import { useState, useEffect } from 'react';
+const toggleMute = () => {
+  soundManager.toggleMute();
+};
+const playSound = (name: SoundName) => soundManager.play(name);
 
 export const useSound = () => {
-  const [muted, setMuted] = useState(() => {
-    const savedMuted = localStorage.getItem('soundMuted');
-    return savedMuted ? JSON.parse(savedMuted) : false;
-  });
-
-  useEffect(() => {
-    soundManager.setMuted(muted);
-  }, [muted]);
-
-  const toggleMute = () => {
-    setMuted(!muted);
-  };
-
-  const playSound = (soundName: keyof Sound) => {
-    soundManager.play(soundName);
-  };
-
-  return {
-    muted,
-    toggleMute,
-    playSound,
-  };
+  const muted = useMuted((state) => state.muted);
+  return { muted, toggleMute, playSound };
 };

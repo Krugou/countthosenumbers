@@ -1,33 +1,23 @@
-import { useSpring, config } from '@react-spring/three';
+import { useSpring } from '@react-spring/three';
 import { Vector3 } from 'three';
 
-export const useNumberAnimation = (
-  isVisible: boolean,
-  position: Vector3,
-  delay: number = 0
-) => {
-  const { scale, opacity } = useSpring({
-    scale: isVisible ? 1 : 0,
-    opacity: isVisible ? 1 : 0,
-    position: position,
+// Numbers are only on screen for 0.5-1s, so both animations settle quickly.
+export const useNumberAnimation = (isVisible: boolean, delay: number = 0) =>
+  useSpring({
+    from: { scale: 0 },
+    to: { scale: isVisible ? 1 : 0 },
     delay,
-    config: config.gentle,
+    config: { tension: 400, friction: 26 },
   });
-
-  return { scale, opacity };
-};
 
 export const useRotationAnimation = (isActive: boolean) => {
-  const { rotation } = useSpring({
-    rotation: isActive ? [0, Math.PI * 2, 0] : [0, 0, 0],
-    config: {
-      mass: 1,
-      tension: 120,
-      friction: 14,
-    },
+  const { rotationY } = useSpring({
+    from: { rotationY: isActive ? -Math.PI / 2 : 0 },
+    to: { rotationY: 0 },
+    config: { tension: 300, friction: 24 },
   });
 
-  return rotation;
+  return rotationY;
 };
 
 export const useFloatingAnimation = (amplitude: number = 0.1, frequency: number = 1) => {
