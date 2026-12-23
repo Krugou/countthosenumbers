@@ -3,9 +3,7 @@
   "private": true,
   "type": "module",
   "workspaces": [
-    "mobile",
-    "shared",
-    "desktop"
+    "shared"
   ],
   "scripts": {
     "dev": "vite",
@@ -13,11 +11,8 @@
     "preview": "vite preview",
     "lint": "eslint .",
     "web": "npm run dev",
-    "mobile": "npm run start --workspace=mobile",
-    "desktop": "npm run tauri dev --workspace=desktop",
     "build:web": "npm run build",
     "build:shared": "npm run build --workspace=shared",
-    "build:desktop": "npm run tauri build --workspace=desktop",
     "sync": "bash ./scripts/auto-sync.sh"
   },
   "dependencies": {

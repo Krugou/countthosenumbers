@@ -8,7 +8,6 @@
 - Tailwind CSS for styling
 - Three.js/React Three Fiber for 3D visualizations
 - Zustand stores saved in localStorage (no backend)
-- Expo for potential mobile deployment
 
 ### Game Architecture
 

@@ -2,10 +2,8 @@
 
 ## Project Overview
 `countthosenumbers` is a React-based number counting game. It uses Vite, TypeScript, and Tailwind CSS.
-The project is a monorepo with workspaces:
-- `desktop`: Tauri/React app
-- `mobile`: React Native (Expo) app (currently less active)
-- `shared`: Shared logic/types
+The web app in `src/` covers phones and desktops (responsive, installable, offline).
+`shared/` holds old shared logic that the web app does not use.
 
 ## Linting
 To check for code quality issues:

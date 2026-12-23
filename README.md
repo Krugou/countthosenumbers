@@ -31,8 +31,7 @@ npm install
 npm run dev
 ```
 
-The `mobile/` (Expo) and `desktop/` (Tauri) folders are unfinished prototypes. To play on either
-kind of device, install the web game from the browser.
+To play like an app on a phone or computer, install the game from the browser.
 
 ## Game Rules
 
