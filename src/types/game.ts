@@ -9,35 +9,19 @@ export interface GameConfig {
   visualStyle: VisualStyle;
 }
 
-export interface UserProfile {
-  uid: string;
-  username: string;
-  highScores: {
-    [difficulty in Difficulty]?: number;
-  };
-  lastPlayed: number; // timestamp
-  totalGamesPlayed: number;
-}
-
-export interface GameSession {
-  sessionId: string;
-  userId: string;
-  config: GameConfig;
-  score: number;
-  timestamp: number;
-}
-
 export interface LeaderboardEntry {
-  userId: string;
-  username: string;
+  /** Id of the run that produced the score. */
+  id: string;
+  name: string;
   score: number;
+  level: number;
   timestamp: number;
 }
 
 export type GameOverReason = 'wrong' | 'timeout' | 'ended';
-export type ScoreSaveStatus = 'idle' | 'saved' | 'not-improved' | 'signed-out' | 'failed';
 
 export interface GameState {
+  runId: string;
   /** Settings the current run was started with. */
   config: GameConfig;
   sequence: number[];

@@ -1,92 +1,61 @@
-import { useState } from 'react';
+import { CSSProperties } from 'react';
 import { GameProvider } from './contexts/GameContext';
-import { WebGameDisplay } from './components/web/WebGameDisplay';
-import { GameControls } from './components/GameControls';
-import { Leaderboard } from './components/Leaderboard';
-import { useGameSettings } from './hooks/useGameSettings';
-import { useAuth } from './hooks/useAuth';
-import { AuthModal } from './components/AuthModal';
 import { ErrorBoundary } from './components/ErrorBoundary';
+import { Backdrop } from './components/game/Backdrop';
+import { AnswerScreen } from './components/game/AnswerScreen';
+import { GameOverScreen } from './components/game/GameOverScreen';
+import { Hud } from './components/game/Hud';
+import { LevelCompleteScreen } from './components/game/LevelCompleteScreen';
+import { MenuScreen } from './components/game/MenuScreen';
+import { SequenceScreen } from './components/game/SequenceScreen';
+import { useGame } from './hooks/useGame';
+import { GameState } from './types/game';
 
-function App() {
-  const { settings } = useGameSettings();
-  const { user, loading, isAnonymous, logout } = useAuth();
-  const [showAuthModal, setShowAuthModal] = useState(true);
+const NUMBER_COLORS = ['lime', 'pink', 'cyan', 'sun', 'orange', 'violet'];
 
-  const handleAuthAction = () => {
-    if (user) {
-      logout();
-    } else {
-      setShowAuthModal(true);
-    }
-  };
+/** The whole screen changes colour with the game. */
+const getStageColor = (state: GameState): string | null => {
+  if (state.showingSequence) {
+    return NUMBER_COLORS[(state.currentIndex + state.level) % NUMBER_COLORS.length];
+  }
+  if (state.levelComplete) return 'lime';
+  if (state.gameOver && state.gameOverReason !== 'ended') return 'red';
+  return null;
+};
+
+const Screen = ({ state }: { state: GameState }) => {
+  if (state.gameOver) return <GameOverScreen />;
+  if (state.levelComplete) return <LevelCompleteScreen />;
+  if (state.waitingForGuess) return <AnswerScreen />;
+  if (state.isPlaying) return <SequenceScreen />;
+  return <MenuScreen />;
+};
+
+const Stage = () => {
+  const { state } = useGame();
+  const color = getStageColor(state);
 
   return (
-    <ErrorBoundary>
-      <GameProvider>
-        <div className="min-h-screen bg-gray-900 text-white p-4 sm:p-8">
-          <header className="mb-8">
-            <div className="flex justify-between items-center mb-4">
-              <h1 className="text-4xl font-bold">Count Those Numbers</h1>
-              {user ? (
-                <div className="flex items-center gap-4">
-                  <span className="text-gray-400" aria-label="Current user">
-                    Playing as: <span className="text-white">{user.displayName || (isAnonymous ? 'Guest' : user.email)}</span>
-                  </span>
-                  <button
-                    onClick={handleAuthAction}
-                    className="button-secondary"
-                    aria-label="Sign out of account"
-                  >
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <button
-                  onClick={handleAuthAction}
-                  className="button-secondary"
-                  aria-label="Sign in or create account"
-                >
-                  Login / Register
-                </button>
-              )}
-            </div>
-            <p className="text-gray-400">
-              Test your memory with this fun number sequence game!
-            </p>
-          </header>
-
-          <main className="container mx-auto max-w-6xl">
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-              {/* Left column - Game Controls */}
-              <section className="order-2 lg:order-1 lg:col-span-1" aria-label="Game settings and controls">
-                <GameControls />
-              </section>
-
-              {/* Middle column - Game Scene */}
-              <section className="order-1 lg:order-2 lg:col-span-1" aria-label="Game display area">
-                <WebGameDisplay />
-              </section>
-
-              {/* Right column - Leaderboard */}
-              <aside className="order-3 lg:col-span-1" aria-label="Leaderboard">
-                <Leaderboard difficulty={settings.difficulty} />
-              </aside>
-            </div>
-          </main>
-
-          <footer className="mt-8 text-center text-gray-400">
-            <p>&copy; 2024 Count Those Numbers. All rights reserved.</p>
-          </footer>
-
-          <AuthModal
-            isOpen={showAuthModal && !loading}
-            onClose={() => setShowAuthModal(false)}
-          />
-        </div>
-      </GameProvider>
-    </ErrorBoundary>
+    <div
+      className="stage"
+      data-lit={color !== null}
+      style={{ '--stage': color ? `var(--color-${color})` : 'var(--color-ink)' } as CSSProperties}
+    >
+      <Backdrop level={state.level} />
+      <Hud />
+      <main className="relative flex flex-1 flex-col min-h-0">
+        <Screen state={state} />
+      </main>
+    </div>
   );
-}
+};
+
+const App = () => (
+  <ErrorBoundary>
+    <GameProvider>
+      <Stage />
+    </GameProvider>
+  </ErrorBoundary>
+);
 
 export default App;

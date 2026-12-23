@@ -12,18 +12,14 @@ export default defineConfig({
     trace: 'on-first-retry',
   },
   projects: [
+    { name: 'desktop', use: { ...devices['Desktop Chrome'] } },
+    { name: 'phone', use: { ...devices['Pixel 7'] } },
     {
-      name: 'chromium',
-      use: { ...devices['Desktop Chrome'] },
+      name: 'small-phone',
+      grep: /fits/,
+      use: { ...devices['Pixel 7'], viewport: { width: 320, height: 568 } },
     },
-    // {
-    //   name: 'firefox',
-    //   use: { ...devices['Desktop Firefox'] },
-    // },
-    // {
-    //   name: 'webkit',
-    //   use: { ...devices['Desktop Safari'] },
-    // },
+    { name: 'phone-landscape', grep: /fits/, use: { ...devices['Pixel 7 landscape'] } },
   ],
   webServer: {
     command: 'npm run dev',

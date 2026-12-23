@@ -3,7 +3,7 @@ import { Text } from '@react-three/drei';
 import { animated } from '@react-spring/three';
 import { Vector3 } from 'three';
 // Bundled so the number never waits on (or fails with) a font CDN.
-import interBold from '@fontsource/inter/files/inter-latin-700-normal.woff?url';
+import bungee from '@fontsource/bungee/files/bungee-latin-400-normal.woff?url';
 import { useNumberAnimation, useRotationAnimation } from '../utils/animations';
 
 interface Number3DProps {
@@ -31,14 +31,14 @@ export const Number3D: React.FC<Number3DProps> = ({
   return (
     <animated.group position={position} rotation-y={rotationY} scale={scale}>
       <Text
-        font={interBold}
+        font={bungee}
         characters="0123456789"
         fontSize={fontSize}
         color={color}
         anchorX="center"
         anchorY="middle"
-        outlineWidth={0.05}
-        outlineColor="#2563eb"
+        outlineWidth={0.12}
+        outlineColor="#140a26"
       >
         {number ?? ''}
       </Text>

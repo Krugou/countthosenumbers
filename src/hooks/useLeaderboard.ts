@@ -1,41 +1,72 @@
-import { useState, useEffect } from 'react';
-import { collection, query, orderBy, limit, onSnapshot } from 'firebase/firestore';
-import { db } from '../config/firebase';
-import { LeaderboardEntry, Difficulty } from '../types/game';
-import { leaderboardLogger } from '../utils/logger';
+import { create } from 'zustand';
+import { Difficulty, LeaderboardEntry } from '../types/game';
 
-interface UseLeaderboard {
-  topScores: LeaderboardEntry[];
-  loading: boolean;
-  error: string | null;
+const SCORES_KEY = 'leaderboard';
+const NAME_KEY = 'playerName';
+const MAX_ENTRIES = 10;
+export const MAX_NAME_LENGTH = 14;
+
+type Scores = Record<Difficulty, LeaderboardEntry[]>;
+
+interface LeaderboardStore {
+  scores: Scores;
+  playerName: string;
+  /** Adds a finished run; adding the same id again changes nothing. */
+  addScore: (difficulty: Difficulty, run: Pick<LeaderboardEntry, 'id' | 'score' | 'level'>) => void;
+  /** Renames the player and the given run. */
+  setPlayerName: (name: string, difficulty: Difficulty, id: string) => void;
 }
 
-export const useLeaderboard = (difficulty: Difficulty): UseLeaderboard => {
-  const [topScores, setTopScores] = useState<LeaderboardEntry[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const topTen = query(
-      collection(db, 'leaderboards', difficulty, 'scores'),
-      orderBy('score', 'desc'),
-      limit(10)
-    );
-
-    return onSnapshot(
-      topTen,
-      (snapshot) => {
-        setTopScores(snapshot.docs.map((entry) => entry.data() as LeaderboardEntry));
-        setError(null);
-        setLoading(false);
-      },
-      (err) => {
-        leaderboardLogger.error('subscribe', err);
-        setError(err.message);
-        setLoading(false);
-      }
-    );
-  }, [difficulty]);
-
-  return { topScores, loading, error };
+const isEntry = (value: unknown): value is LeaderboardEntry => {
+  const entry = value as LeaderboardEntry | null;
+  return (
+    typeof entry?.id === 'string' &&
+    typeof entry.name === 'string' &&
+    typeof entry.score === 'number' &&
+    typeof entry.level === 'number'
+  );
 };
+
+const loadScores = (): Scores => {
+  let saved: Partial<Record<Difficulty, unknown>> | null = null;
+  try {
+    saved = JSON.parse(localStorage.getItem(SCORES_KEY) ?? 'null');
+  } catch {
+    // Unreadable data: start fresh
+  }
+  const read = (difficulty: Difficulty) => {
+    const entries = saved?.[difficulty];
+    return Array.isArray(entries) ? entries.filter(isEntry) : [];
+  };
+  return { easy: read('easy'), medium: read('medium'), hard: read('hard') };
+};
+
+// Scores live on this device only; there is no backend.
+export const useLeaderboard = create<LeaderboardStore>((set) => ({
+  scores: loadScores(),
+  playerName: localStorage.getItem(NAME_KEY) ?? '',
+  addScore: (difficulty, run) =>
+    set(({ scores, playerName }) => {
+      const entries = scores[difficulty];
+      if (entries.some(({ id }) => id === run.id)) return {};
+      const updated = [...entries, { ...run, name: playerName, timestamp: Date.now() }]
+        .sort((a, b) => b.score - a.score)
+        .slice(0, MAX_ENTRIES);
+      return { scores: { ...scores, [difficulty]: updated } };
+    }),
+  setPlayerName: (name, difficulty, id) =>
+    set(({ scores }) => ({
+      playerName: name,
+      scores: {
+        ...scores,
+        [difficulty]: scores[difficulty].map((entry) =>
+          entry.id === id ? { ...entry, name } : entry
+        ),
+      },
+    })),
+}));
+
+useLeaderboard.subscribe(({ scores, playerName }) => {
+  localStorage.setItem(SCORES_KEY, JSON.stringify(scores));
+  localStorage.setItem(NAME_KEY, playerName);
+});

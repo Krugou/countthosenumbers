@@ -13,9 +13,8 @@ interface NumberCanvasProps {
 }
 
 const NumberCanvas: React.FC<NumberCanvasProps> = ({ number, index }) => (
-  <Canvas camera={{ position: [2, 1, 9], fov: 50 }}>
-    <ambientLight intensity={1} />
-    <pointLight position={[10, 10, 10]} intensity={0.5} />
+  // flat: no tone mapping, which would turn white into grey
+  <Canvas flat camera={{ position: [1.5, 1, 9], fov: 50 }}>
     <Suspense fallback={null}>
       {/* Rendering a blank label up front loads the font before it is needed */}
       <Number3D

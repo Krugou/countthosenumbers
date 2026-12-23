@@ -7,15 +7,14 @@
 - TypeScript for type safety
 - Tailwind CSS for styling
 - Three.js/React Three Fiber for 3D visualizations
-- Firebase Authentication and Realtime Database
+- Zustand stores saved in localStorage (no backend)
 - Expo for potential mobile deployment
 
 ### Game Architecture
 
 #### Core Game Features
 - Mathematical sequence memory game with configurable difficulty
-- User authentication and profile management
-- Global leaderboard system with filtering
+- On-device leaderboard per difficulty
 - 3D visual number presentations
 - Difficulty-based scoring system
 - Progressive complexity levels
@@ -30,43 +29,13 @@ interface GameConfig {
   visualStyle: '3d' | 'minimal' | 'enhanced';
 }
 
-interface UserProfile {
-  uid: string;
-  username: string;
-  highScores: {
-    [difficulty: string]: number;
-  };
-  lastPlayed: timestamp;
-  totalGamesPlayed: number;
-}
-
-interface GameSession {
-  sessionId: string;
-  userId: string;
-  config: GameConfig;
+interface LeaderboardEntry {
+  id: string;
+  name: string;
   score: number;
-  timestamp: timestamp;
+  level: number;
+  timestamp: number;
 }
-```
-
-#### Firebase Structure
-```
-/users/{userId}
-  - username
-  - highScores
-  - preferences
-
-/leaderboards/{difficulty}
-  /{userId}
-    - username
-    - score
-    - timestamp
-
-/games/{gameId}
-  - userId
-  - config
-  - score
-  - timestamp
 ```
 
 ### Visual Implementation
@@ -192,21 +161,6 @@ interface GameSession {
 
 ## Security & Data Protection
 
-### Authentication & Authorization
-
-- Implement proper JWT handling and refresh token rotation
-- Use proper CORS policies and CSP headers
-- Implement rate limiting and request throttling
-- Use proper session management
-- Implement proper role-based access control
-
-### Firebase Security Rules
-- Implement proper Firebase security rules for user data
-- Validate leaderboard submissions server-side
-- Prevent score manipulation
-- Rate limit game submissions
-- Secure user profile updates
-
 ### Data Security
 
 - Implement proper input sanitization and validation
@@ -295,6 +249,5 @@ interface GameSession {
 ### Performance Optimization
 - Implement proper Three.js scene management
 - Use React.memo for score components
-- Optimize Firebase queries
 - Implement proper data pagination
 - Cache frequently accessed data

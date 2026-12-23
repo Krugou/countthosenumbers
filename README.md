@@ -4,58 +4,35 @@ A fun and challenging memory game where you need to remember and calculate seque
 
 ## Features
 
-- 🎮 Interactive 3D number visualization
-- 🎯 Multiple difficulty levels
-- 🏆 Global leaderboard system
-- 🎨 Customizable visual styles
-- 🔊 Sound effects and animations
-- 📱 Responsive design for all devices
+- 🎯 Three difficulty levels, and levels that keep getting faster
+- 🎨 Three styles: Wild, 3D and Calm
+- 📱 Works on phones, tablets and desktops: touch keypad or physical keyboard
+- 📦 Installable from the browser, and playable offline
+- 🏆 Top 10 scores per difficulty, kept on your device
+- 🔊 Sound effects, vibration and reduced-motion support
+
+There is no backend, account or configuration.
 
 ## Tech Stack
 
-- React 18+ with Vite
-- TypeScript for type safety
-- Tailwind CSS for styling
-- Three.js/React Three Fiber for 3D visualizations
-- Firebase Authentication and Realtime Database
-- React Spring for animations
+- React 19 with Vite and TypeScript
+- Tailwind CSS
+- Three.js/React Three Fiber (loaded only for the 3D style)
+- Zustand for settings and scores, saved in localStorage
 
 ## Getting Started
 
-### Prerequisites
+You need Node.js 20.19+ or 22.12+.
 
-- Node.js 20.19+ or 22.12+
-- npm or yarn
-- Firebase account
-
-### Installation
-
-1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/countthosenumbers.git
+git clone https://github.com/Krugou/countthosenumbers.git
 cd countthosenumbers
-```
-
-2. Install dependencies:
-```bash
 npm install
-```
-
-3. Create a `.env` file in the root directory with your Firebase configuration:
-```env
-VITE_FIREBASE_API_KEY=your_api_key
-VITE_FIREBASE_AUTH_DOMAIN=your_auth_domain
-VITE_FIREBASE_PROJECT_ID=your_project_id
-VITE_FIREBASE_STORAGE_BUCKET=your_storage_bucket
-VITE_FIREBASE_MESSAGING_SENDER_ID=your_messaging_sender_id
-VITE_FIREBASE_APP_ID=your_app_id
-VITE_FIREBASE_DATABASE_URL=your_database_url
-```
-
-4. Start the development server:
-```bash
 npm run dev
 ```
+
+The `mobile/` (Expo) and `desktop/` (Tauri) folders are unfinished prototypes. To play on either
+kind of device, install the web game from the browser.
 
 ## Game Rules
 
@@ -72,8 +49,6 @@ Each correct answer scores points based on:
    - Current streak (streak bonus)
    - Difficulty (1x, 1.5x or 2x multiplier)
 
-You can play without signing in; sign in or play as a guest to save your best score to the leaderboard.
-
 ## Development
 
 ### Project Structure
@@ -84,9 +59,7 @@ src/
 ├── contexts/      # React contexts
 ├── hooks/         # Custom hooks
 ├── types/         # TypeScript types
-├── utils/         # Utility functions
-├── config/        # Configuration files
-└── locales/       # Internationalization files
+└── utils/         # Utility functions
 ```
 
 ### Available Scripts
@@ -95,7 +68,7 @@ src/
 - `npm run build` - Build for production
 - `npm run preview` - Preview production build
 - `npm run lint` - Run ESLint
-- `npm run type-check` - Run TypeScript type checking
+- `npx playwright test` - Run the browser tests
 
 ## Contributing
 
@@ -112,7 +85,6 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## Acknowledgments
 
 - Three.js for 3D graphics
-- Firebase for backend services
 - React Spring for animations
 - Tailwind CSS for styling
 - All contributors and supporters

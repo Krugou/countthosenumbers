@@ -63,16 +63,3 @@ export const gameLogger = {
   debug: (message: string, ...args: unknown[]) => logger.debug(message, ...args),
   info: (message: string, ...args: unknown[]) => logger.info(message, ...args),
 };
-
-export const authLogger = {
-  login: (method: string) => logger.info('User logged in', { method }),
-  logout: () => logger.info('User logged out'),
-  error: (context: string, error: Error) => logger.error(`Auth error [${context}]`, error),
-};
-
-export const leaderboardLogger = {
-  scoreSubmit: (score: number, difficulty: string) => 
-    logger.info('Score submitted to leaderboard', { score, difficulty }),
-  error: (context: string, error: Error) => 
-    logger.error(`Leaderboard error [${context}]`, error),
-};

@@ -7,9 +7,7 @@
     "build": "tsc",
     "watch": "tsc -w"
   },
-  "dependencies": {
-    "firebase": "^11.4.0"
-  },
+  "dependencies": {},
   "devDependencies": {
     "typescript": "^5.9.3"
   }

@@ -1,124 +1,272 @@
 @import "tailwindcss";
 
+@theme {
+  --font-sans: 'Outfit Variable', system-ui, sans-serif;
+  --font-display: 'Bungee', 'Outfit Variable', system-ui, sans-serif;
+
+  --color-ink: #140a26;
+  --color-paper: #fff8e7;
+  --color-lime: #b6ff1a;
+  --color-pink: #ff5cb0;
+  --color-cyan: #2be4ff;
+  --color-sun: #ffd60a;
+  --color-orange: #ff8c1a;
+  --color-violet: #b18cff;
+  --color-red: #ff5247;
+}
+
+/* Phones held sideways */
+@custom-variant short (@media (max-height: 500px) and (orientation: landscape));
+
 @layer base {
   html {
-    font-family: 'Inter', system-ui, sans-serif;
+    color: var(--color-paper);
+    background: var(--color-ink);
+    -webkit-tap-highlight-color: transparent;
   }
 
-  body {
-    @apply bg-gray-900 text-white;
-  }
-
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'Inter', system-ui, sans-serif;
+  :focus-visible {
+    outline: 4px solid var(--color-violet);
+    outline-offset: 3px;
   }
 }
 
-/* Custom styles that aren't covered by Tailwind */
 @layer components {
-  .game-container {
-    @apply max-w-4xl mx-auto p-6 rounded-lg shadow-lg;
+  .stage {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+    padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+      env(safe-area-inset-left);
+    overflow-anchor: none;
+    background: var(--stage);
+    color: var(--color-paper);
+    overflow: hidden;
   }
 
-  .number-display {
-    @apply text-6xl font-bold text-center text-blue-600 mb-8;
+  .stage[data-lit='true'] {
+    color: var(--color-ink);
   }
 
-  .button-primary {
-    @apply bg-blue-600 hover:bg-blue-700 text-white px-6 py-2 rounded transition-colors;
+  .title {
+    font-family: var(--font-display);
+    /* Slams in oversized: must not swallow taps meant for the buttons below */
+    pointer-events: none;
+    font-size: clamp(2.75rem, min(13vw, 15dvh), 7rem);
+    line-height: 1.05;
+    text-transform: uppercase;
   }
 
-  .button-secondary {
-    @apply bg-gray-600 hover:bg-gray-700 text-white px-4 py-2 rounded transition-colors;
+  .stage:not([data-lit='true']) .title {
+    text-shadow: 0.05em 0.05em 0 rgb(255 255 255 / 0.16);
   }
 
-  .input-primary {
-    @apply bg-gray-700 text-white rounded p-2 border-2 border-gray-600 focus:border-blue-400 focus:outline-none;
+  /* Chunky sticker button that sinks when pressed */
+  .btn {
+    font-family: var(--font-display);
+    color: var(--color-ink);
+    padding: 0.7em 1.4em;
+    border: 4px solid var(--color-ink);
+    border-radius: 1rem;
+    box-shadow: 0 0 0 3px var(--color-paper), 0 9px 0 3px var(--color-paper);
+    cursor: pointer;
+    touch-action: manipulation;
+    transition: transform 0.08s, box-shadow 0.08s;
+  }
+
+  .stage[data-lit='true'] .btn {
+    box-shadow: 0 7px 0 0 var(--color-ink);
+  }
+
+  .btn:hover:not(:disabled) {
+    transform: translateY(-2px) rotate(-1deg);
+  }
+
+  .btn:active:not(:disabled) {
+    transform: translateY(6px);
+    box-shadow: 0 0 0 3px var(--color-paper), 0 2px 0 3px var(--color-paper);
+  }
+
+  .btn:disabled,
+  .key:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+  }
+
+  .btn-small,
+  .stage[data-lit='true'] .btn-small {
+    min-width: 2.75rem;
+    min-height: 2.75rem;
+    padding: 0.25rem 0.75rem;
+    border-width: 3px;
+    border-radius: 0.75rem;
+    box-shadow: none;
+    font-size: 0.875rem;
+  }
+
+  .choice {
+    display: block;
+    height: 100%;
+    padding: 0.6rem 0.25rem;
+    border: 3px solid var(--color-paper);
+    border-radius: 0.9rem;
+    background: var(--color-ink);
+    text-align: center;
+    transition: transform 0.15s;
+  }
+
+  .choice:hover {
+    transform: rotate(-2deg) scale(1.03);
+  }
+
+  :checked + .choice {
+    color: var(--color-ink);
+    transform: rotate(-2deg) scale(1.05);
+  }
+
+  :focus-visible + .choice {
+    outline: 4px solid var(--color-violet);
+    outline-offset: 3px;
   }
 
   .card {
-    @apply bg-gray-800 rounded-lg shadow-lg p-4;
+    padding: 1rem 1.25rem;
+    border: 4px solid var(--color-ink);
+    border-radius: 1.25rem;
   }
 
-  /* Screen reader only content */
-  .sr-only {
+  .key {
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    color: var(--color-ink);
+    height: clamp(2.75rem, 9dvh, 4.5rem);
+    border-radius: 0.9rem;
+    box-shadow: 0 5px 0 rgb(255 255 255 / 0.3);
+    cursor: pointer;
+    touch-action: manipulation;
+    user-select: none;
+    transition: transform 0.05s, box-shadow 0.05s;
+  }
+
+  .key:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: none;
+  }
+
+  .answer-input {
+    font-family: var(--font-display);
+    font-size: clamp(3rem, 12dvh, 6rem);
+    line-height: 1.1;
+    width: 100%;
+    text-align: center;
+    color: var(--color-lime);
+    caret-color: var(--color-pink);
+    background: transparent;
+  }
+
+  .answer-input:focus {
+    outline: none;
+  }
+
+  .answer-input::placeholder {
+    color: rgb(255 248 231 / 0.35);
+  }
+
+  .name-input {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    padding: 0.6rem 1rem;
+    font-size: 1.25rem;
+    color: var(--color-ink);
+    background: var(--color-paper);
+    border: 4px solid var(--color-ink);
+    border-radius: 1rem;
+  }
+
+  .big-number {
+    font-family: var(--font-display);
+    font-size: min(52vw, 62dvh);
+    line-height: 1;
+    color: var(--color-ink);
+  }
+
+  .floating-digit {
     position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
+    top: 100%;
+    font-family: var(--font-display);
+    line-height: 1;
+    opacity: 0.16;
+    animation: float-up linear infinite;
   }
 
-  /* Focus visible for keyboard navigation */
-  .focus-visible {
-    @apply outline-2 outline-offset-2 outline-blue-500;
+  .stage[data-lit='true'] .floating-digit {
+    color: var(--color-ink) !important;
+    opacity: 0.08;
   }
-}
 
-/* Game-specific animations */
-@keyframes fadeIn {
-  from {
+  .confetti {
+    position: absolute;
+    top: 45%;
+    left: 50%;
+    width: 0.9rem;
+    height: 1.4rem;
+    border: 2px solid var(--color-ink);
     opacity: 0;
-    transform: translateY(-10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
+    animation: burst 1.6s cubic-bezier(0.1, 0.8, 0.3, 1);
   }
 }
 
-@keyframes pulse {
-  0% {
-    transform: scale(1);
+/* Entrances finish well inside the shortest 0.5s a number is shown */
+.enter-pop { animation: pop 0.15s ease-out; }
+.enter-slam { animation: slam 0.28s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.enter-spin { animation: spin-in 0.3s cubic-bezier(0.2, 1.3, 0.4, 1); }
+.enter-drop { animation: drop 0.3s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.enter-swing { animation: swing 0.3s cubic-bezier(0.2, 1.4, 0.4, 1); }
+.enter-zoom { animation: zoom 0.25s cubic-bezier(0.2, 1.5, 0.4, 1); }
+
+.animate-bump { animation: zoom 0.25s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.animate-shake { animation: shake 0.45s linear; }
+.animate-hurry { animation: hurry 1s ease-in-out infinite; }
+
+@keyframes pop { from { opacity: 0; transform: scale(0.8); } }
+@keyframes slam { from { opacity: 0; transform: scale(3.5) rotate(-12deg); } }
+@keyframes spin-in { from { opacity: 0; transform: rotate(-270deg) scale(0.2); } }
+@keyframes drop { from { opacity: 0; transform: translateY(-90dvh); } }
+@keyframes swing { from { opacity: 0; transform: translateX(80vw) skewX(30deg); } }
+@keyframes zoom { from { opacity: 0; transform: scale(0.1); } }
+@keyframes hurry { 50% { transform: scale(1.15); } }
+
+@keyframes shake {
+  15%, 45%, 75% { transform: translateX(-14px) rotate(-1deg); }
+  30%, 60%, 90% { transform: translateX(14px) rotate(1deg); }
+}
+
+@keyframes float-up {
+  to { transform: translateY(calc(-100dvh - 200%)) rotate(300deg); }
+}
+
+@keyframes burst {
+  from { opacity: 1; transform: none; }
+  70% { opacity: 1; }
+  to { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--turn)); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after {
+    animation: none !important;
+    transition: none !important;
   }
-  50% {
-    transform: scale(1.05);
+
+  .floating-digit {
+    display: none;
   }
-  100% {
-    transform: scale(1);
+
+  /* Keeps a repeated number noticeable without movement */
+  .big-number {
+    animation: blink-in 0.2s linear !important;
   }
-}
 
-.animate-fade-in {
-  animation: fadeIn 0.3s ease-out forwards;
-}
-
-.animate-pulse-once {
-  animation: pulse 0.5s ease-out;
-}
-
-/* Custom scrollbar */
-::-webkit-scrollbar {
-  width: 8px;
-}
-
-::-webkit-scrollbar-track {
-  @apply bg-gray-800;
-}
-
-::-webkit-scrollbar-thumb {
-  @apply bg-gray-600 rounded-full;
-}
-
-::-webkit-scrollbar-thumb:hover {
-  @apply bg-gray-500;
-}
-
-@keyframes numberPop {
-  from {
-    opacity: 0;
-    transform: scale(0.4);
-  }
-  to {
-    opacity: 1;
-    transform: scale(1);
-  }
-}
-
-.animate-number-pop {
-  animation: numberPop 0.2s ease-out;
+  @keyframes blink-in { from { opacity: 0; } }
 }
