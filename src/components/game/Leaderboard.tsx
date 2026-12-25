@@ -9,6 +9,7 @@ interface LeaderboardProps {
 
 export const Leaderboard = ({ difficulty, currentId }: LeaderboardProps) => {
   const entries = useLeaderboard(({ scores }) => scores[difficulty]);
+  const resetScores = useLeaderboard((leaderboard) => leaderboard.resetScores);
 
   return (
     <section className="card bg-paper text-ink" aria-label="Leaderboard">
@@ -33,6 +34,18 @@ export const Leaderboard = ({ difficulty, currentId }: LeaderboardProps) => {
         </ol>
       )}
       <p className="mt-3 text-sm opacity-80">Scores are kept on this device.</p>
+      {/* Only in the menu: right after a run the new score is still being named. */}
+      {!currentId && (
+        <button
+          type="button"
+          className="mt-3 min-h-9 rounded-lg border-2 border-current px-3 text-sm font-semibold"
+          onClick={() => {
+            if (window.confirm('Reset the top scores on every difficulty?')) resetScores();
+          }}
+        >
+          Reset scores
+        </button>
+      )}
     </section>
   );
 };

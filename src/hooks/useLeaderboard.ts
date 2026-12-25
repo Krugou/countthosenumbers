@@ -15,6 +15,8 @@ interface LeaderboardStore {
   addScore: (difficulty: Difficulty, run: Pick<LeaderboardEntry, 'id' | 'score' | 'level'>) => void;
   /** Renames the player and the given run. */
   setPlayerName: (name: string, difficulty: Difficulty, id: string) => void;
+  /** Clears every difficulty; the player name is kept. */
+  resetScores: () => void;
 }
 
 const isEntry = (value: unknown): value is LeaderboardEntry => {
@@ -45,6 +47,7 @@ const loadScores = (): Scores => {
 export const useLeaderboard = create<LeaderboardStore>((set) => ({
   scores: loadScores(),
   playerName: localStorage.getItem(NAME_KEY) ?? '',
+  resetScores: () => set({ scores: { easy: [], medium: [], hard: [] } }),
   addScore: (difficulty, run) =>
     set(({ scores, playerName }) => {
       const entries = scores[difficulty];
